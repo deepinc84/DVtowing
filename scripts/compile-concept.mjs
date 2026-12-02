@@ -1,4 +1,3 @@
-import {production} from "../lib/seo.mjs";
 import {JSDOM} from "jsdom";
 import {readFile,writeFile,mkdir} from "node:fs/promises";
 import {services,areas} from "../lib/registry.mjs";
@@ -18,7 +17,7 @@ const fix=(root,path)=>{for(const a of root.querySelectorAll("a[href]")){const h
  for(const el of root.querySelectorAll(".geo-counter"))el.textContent=el.closest(".geo-section").querySelectorAll(".geo-card").length+" examples";
 };
 const pages={};
-for(const path of paths){w.__renderRoute("#"+path);const node=doc.querySelector(path==="/"?"#home":"#detail").cloneNode(true);node.removeAttribute("hidden");if(production){const reviews=node.querySelector("#reviews");if(reviews)reviews.innerHTML='<div class="wrap"><p class="eyebrow">Customer feedback</p><h2>Customer stories.</h2><p>Verified customer stories will be added as they become available.</p></div>';}fix(node,path);
+for(const path of paths){w.__renderRoute("#"+path);const node=doc.querySelector(path==="/"?"#home":"#detail").cloneNode(true);node.removeAttribute("hidden");fix(node,path);
  const geo=node.querySelector("[data-geopost-feed]");let scope=null,samples=null;
  if(geo){scope={serviceId:geo.dataset.service||null,areaId:geo.dataset.area||null,group:geo.dataset.group||null};samples=geo.outerHTML;geo.replaceWith(doc.createComment("GEOPost_SLOT"));}
  if(!node.querySelector("h1"))throw Error("Missing H1 "+path);

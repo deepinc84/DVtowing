@@ -11,3 +11,5 @@
 - 2026-11-26: Client explicitly approved Concept 07 full website. Integrated exact approved HTML/CSS, embedded artwork extracted into local media files, offline bundled fonts and 30 real Next.js routes via build-time prerender. Live signed GeoPost receiver and read filters retained. Labelled illustrative carousel fallback only for review; DV_DEMO_FIXTURES=false disables examples. Noindex, no DNS changes. Deployment QA pending.
 
 - 2026-11-26: Concept 07 production demo deployed to StackSync at https://dvtowing.vercel.app/ (READY; deployment dpl_GG8QauuaB99gxdo4T8EkmMtXfqtm; source 1b4e34b). Build compiled 30 routes; all 3 GeoPost unit tests passed; Vercel alias assigned without errors. Public web-reader access unavailable; independent rendered/anonymous browser QA still pending. No DNS, indexing, Trusted account, or real feed data changes.
+
+- 2026-12-02: Commercial launch cleanup: removed public design-review labels, unverified testimonial and guarantee claims; changed towing-cost copy to a dispatch quote CTA; made sample GeoPosts explicit opt-in for non-production only; retained approved-route indexing controls and genuine email inquiry behavior.
