@@ -8,7 +8,50 @@ if(document.getElementById("gallery")){const featured=['car-lockout','general-to
 function fillGallery(f){let list=f==='featured'?featured.map(byId):f==='all'?S:S.filter(s=>s[2]===f);g.innerHTML=list.map((s,i)=>`<a class="slide" href="/${s[0]}/">${s[3]?`<img src="${M[s[3]]}" alt="" loading="lazy">`:`<div class="svc-icon">${ico(iconFor(s[0]),75)}</div>`}<div class="slide-copy"><span class="index">${String(i+1).padStart(2,'0')} / ${s[2]==='towing'?'TOW & RECOVERY':'ROADSIDE'}</span><h3>${esc(s[1])}</h3><p>${esc(s[4])}</p><span class="arrow">Explore →</span></div></a>`).join('');g.scrollLeft=0;document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===f)));}fillGallery('featured');document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>fillGallery(b.dataset.filter)));for(const [id,n] of [['gallery-prev',-1],['gallery-next',1]])document.getElementById(id).addEventListener('click',()=>g.scrollBy({left:n*(g.querySelector('.slide').getBoundingClientRect().width+8),behavior:'smooth'}));
 const tick=['Car lockouts','General towing','Emergency towing','Flatbed','Wrecker','Equipment','RV towing','Fuel delivery','Battery boost'].map(x=>`<span>${x}</span><b></b>`).join('');document.getElementById('ticker-track').innerHTML=`<div class="ticker-group">${tick}</div><div class="ticker-group">${tick}</div>`;const pause=document.querySelector('.pause-motion');pause.addEventListener('click',()=>{const on=pause.closest('.ticker-wrap').classList.toggle('paused');pause.textContent=on?'▶':'Ⅱ';pause.setAttribute('aria-pressed',String(on));pause.setAttribute('aria-label',on?'Resume moving banner':'Pause moving banner')});
 document.getElementById('steps').innerHTML=[['phone','Reach out','Call and describe what happened.'],['truck','Share details','Tell us your vehicle type and condition.'],['pin','Send location','Provide a safe landmark or map pin.'],['route','Arrange dispatch','Confirm equipment, availability and quote.'],['check','Get moving','Agree on transport or roadside help.']].map(([ic,t,c],i)=>`<article class="step"><div class="num">${String(i+1).padStart(2,'0')}</div>${ico(ic,25)}<h3>${t}</h3><p>${c}</p></article>`).join('');
-document.getElementById('area-list').innerHTML=A.map(a=>`<a href="/service-areas/${a[0]}/">${ico('pin',19)}${esc(a[1])}${ico('arrow',17)}</a>`).join('');const sel=document.getElementById('service-select');sel.innerHTML=S.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('');document.getElementById('request').addEventListener('submit',e=>{e.preventDefault();const msg='Pickup: '+document.getElementById('location').value+'\nVehicle: '+document.getElementById('vehicle').value+'\nService: '+byId(sel.value)[1]+'\nPlease confirm availability and quote.';location.href='mailto:info@dvtowing.ca?subject=Towing%20inquiry&body='+encodeURIComponent(msg)});
+document.getElementById('area-list').innerHTML=A.map(a=>`<a href="/service-areas/${a[0]}/">${ico('pin',19)}${esc(a[1])}${ico('arrow',17)}</a>`).join('');const sel=document.getElementById('service-select');sel.innerHTML=S.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('');const dispatchForm=document.getElementById('request');
+const dispatchButton=dispatchForm.querySelector('button[type="submit"]');
+const dispatchNote=dispatchForm.querySelector('.form-note');
+const online=dispatchForm.dataset.onlineDispatch==="true" && typeof crypto.randomUUID==="function";
+let dispatchKey=null,dispatchPayload=null;
+if(online){
+ const fields=document.createElement('div');
+ fields.innerHTML='<label for="dispatch-callback">Callback number</label><input id="dispatch-callback" type="tel" autocomplete="tel" required maxlength="30"><label hidden for="dispatch-website">Leave empty</label><input id="dispatch-website" hidden tabindex="-1" autocomplete="off"><label><input id="dispatch-consent" type="checkbox" required> DV Towing may use these details to reply to my inquiry.</label>';
+ dispatchButton.before(fields);
+ dispatchButton.textContent="Send non-urgent inquiry";
+ dispatchNote.textContent="For immediate assistance, call dispatch. An online inquiry does not book a tow.";
+ const email=document.createElement('a');
+ email.href="mailto:info@dvtowing.ca";
+ email.textContent="Email DV Towing instead";
+ dispatchNote.after(email);
+}
+dispatchNote.setAttribute("role","status");
+dispatchForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const locationText=document.getElementById('location').value;
+ const vehicle=document.getElementById('vehicle').value;
+ const service=sel.value;
+ if(!online){
+   const msg=['Pickup: '+locationText,'Vehicle: '+vehicle,'Service: '+byId(service)[1],'Please confirm availability and quote.'].join("\n");
+   location.href='mailto:info@dvtowing.ca?subject=Towing%20inquiry&body='+encodeURIComponent(msg);
+   return;
+ }
+ if(dispatchButton.disabled)return;
+ const input={location:locationText,vehicle,service,phone:document.getElementById("dispatch-callback").value,website:document.getElementById("dispatch-website").value,consent:document.getElementById("dispatch-consent").checked};
+ const serialized=JSON.stringify(input);
+ if(serialized!==dispatchPayload){dispatchPayload=serialized;dispatchKey=crypto.randomUUID();}
+ dispatchButton.disabled=true;
+ dispatchNote.textContent="Sending your inquiry…";
+ try{
+   const response=await fetch("/api/dispatch-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,key:dispatchKey}),signal:AbortSignal.timeout(9000)});
+   const result=await response.json();
+   if(!response.ok||result.accepted!==true)throw Error("Unconfirmed");
+   dispatchNote.textContent="Inquiry submitted. Dispatch still needs to confirm availability and pricing. For urgent help, call (403) 561-0126.";
+   dispatchForm.reset();
+   dispatchPayload=null;
+ }catch{
+   dispatchNote.textContent="We couldn’t confirm submission. You can retry the same request, email us, or call (403) 561-0126.";
+ }finally{dispatchButton.disabled=false;}
+});
 
 }
 function initGeo(root){root.querySelectorAll('[data-geopost-feed]').forEach(section=>{if(section.dataset.ready)return;section.dataset.ready='1';const track=section.querySelector('.geo-track'),prev=section.querySelector('.geo-prev'),next=section.querySelector('.geo-next'),counter=section.querySelector('.geo-counter');if(!track||!track.firstElementChild)return;const step=()=>track.firstElementChild.getBoundingClientRect().width+parseFloat(getComputedStyle(track).gap||0);const update=()=>{const max=track.scrollWidth-track.clientWidth;prev.disabled=track.scrollLeft<=3;next.disabled=track.scrollLeft>=max-3;const start=Math.min(track.children.length,Math.round(track.scrollLeft/step())+1);counter.textContent=`${start} / ${track.children.length}`;};prev.addEventListener('click',()=>track.scrollBy({left:-step(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));next.addEventListener('click',()=>track.scrollBy({left:step(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));track.addEventListener('scroll',update,{passive:true});track.addEventListener('keydown',e=>{if(e.target!==track)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();(e.key==='ArrowRight'?next:prev).click();}});if('ResizeObserver'in window)new ResizeObserver(update).observe(track);update();});}

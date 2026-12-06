@@ -1,3 +1,4 @@
+import {ready as dispatchReady} from "../lib/dispatch.mjs";
 import {isIndexable,origin,production} from "../lib/seo.mjs";
 import {notFound} from "next/navigation";
 import generated from "../generated/concept-pages.json";
@@ -46,6 +47,7 @@ if(records.length)section=actualSection(records);else if(!production && process.
 let html=p.html.replace("<!--GEOPost_SLOT-->",section);
 const contact=path==="/contact-us/";
 const home=path==="/";
+if(home && dispatchReady(process.env))html=html.replace('id="request"','id="request" data-online-dispatch="true"').replace("For immediate help, call dispatch. For non-urgent requests, prepare an email.","For immediate help, call dispatch. For non-urgent requests, use this form.");
 if(contact){
  const anchor="<p>For non-urgent inquiries, use email.";
  if(!html.includes(anchor)) throw Error("Contact details insertion point not found");
