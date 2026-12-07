@@ -79,3 +79,21 @@ body{background:var(--ivory);color:var(--day-ink)}
 @media(max-width:760px){#detail .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#detail .svc{min-width:0}#detail .svc-copy h3{overflow-wrap:anywhere}}@media(max-width:350px){.geo-card{flex-basis:90%}#detail .service-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#detail .route-diamonds,#detail .route-photo img,.route-enter .route-grid>div:first-child>*,.interior-reveal.in-view{animation:none!important;opacity:1!important;transform:none!important;translate:none!important}}
 
+
+/* Time-limited holiday campaign; no global navigation or hero changes. */
+.dv-offer-banner{background:linear-gradient(110deg,#64121b,#321319 72%);border-block:1px solid #cf4149;color:#fff}
+.dv-offer-banner>.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 26px;padding-block:15px}
+.dv-offer-banner strong{display:block;font:800 clamp(1.55rem,3vw,2.35rem)/1 var(--head);text-transform:uppercase}
+.dv-offer-banner span:not([aria-hidden]){display:block;font-size:.84rem;margin-top:5px;color:#f5dee0}
+.dv-offer-banner .btn{min-height:44px;white-space:nowrap}
+.dv-offer-page{background:radial-gradient(ellipse at top right,#342027,#101214 61%);border-bottom:1px solid #ffffff17}
+.dv-offer-layout{display:grid;gap:clamp(25px,4vw,55px);align-items:center;padding-block:clamp(42px,8vw,102px)}
+.dv-offer-layout--active{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+.dv-offer-copy nav{color:var(--muted);font-size:.83rem;margin-bottom:23px}
+.dv-offer-copy nav a{text-decoration:underline;text-underline-offset:3px}
+.dv-offer-copy h1{font-size:clamp(3rem,5.5vw,5.4rem);margin-bottom:17px}
+.dv-offer-copy p:not(.eyebrow){max-width:58ch}.dv-offer-copy .dv-offer-dates{color:#fff;font-weight:700}
+.dv-offer-copy aside{border-left:3px solid var(--red);padding:7px 0 7px 16px;margin:25px 0}.dv-offer-copy aside h2{font-size:clamp(1.6rem,2.5vw,2.1rem);margin-bottom:6px}.dv-offer-copy aside p{margin:0}
+.dv-offer-actions{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.dv-offer-image{width:100%;height:auto;border-radius:8px;box-shadow:0 14px 40px #0007}
+@media(max-width:730px){.dv-offer-layout--active{grid-template-columns:minmax(0,1fr)}.dv-offer-banner>.wrap{align-items:flex-start;flex-direction:column}}

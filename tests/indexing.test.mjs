@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {test} from "node:test";
 import {services,areas} from "../lib/registry.mjs";
+import {holidaySitemapPaths} from "../lib/holiday-offer.mjs";
 
 const canonicalPaths=["/","/towing-services/","/roadside-assistance/","/service-areas/","/about-us/","/contact-us/","/towing-cost/",...services.map(item=>item.href),...areas.filter(item=>item.id!=="diamond-valley").map(item=>item.href)];
 const excludedPaths=["/api/geoposts/","/admin/","/does-not-exist/","/services/","/service-areas/diamond-valley/","/general-towing","/okotoks/","/service-areas/okotoks/?ref=site"];
@@ -26,7 +27,7 @@ for (const [label,flag,environment,enabled] of [
   assert.equal(out.results.length,canonicalPaths.length+excludedPaths.length);
   assert.ok(out.results.slice(0,canonicalPaths.length).every(value=>value===enabled));
   assert.ok(out.results.slice(canonicalPaths.length).every(value=>value===false));
-  assert.deepEqual(out.sitemap.map(entry=>entry.url),enabled?canonicalPaths.map(path=>"https://dvtowing.ca"+path):[]);
+  assert.deepEqual(out.sitemap.map(entry=>entry.url),enabled?holidaySitemapPaths(canonicalPaths).map(path=>"https://dvtowing.ca"+path):[]);
   assert.equal(out.robots.rules.disallow,enabled?"/api/":"/");
  });
 }
